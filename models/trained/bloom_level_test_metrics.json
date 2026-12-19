@@ -1,0 +1,83 @@
+{
+  "experiment": "bloom_level",
+  "target": "bloom_level",
+  "features": [
+    "question",
+    "subject",
+    "topic"
+  ],
+  "note": "Cognitive level (L1-L6) from the question text.",
+  "model": "Logistic Regression",
+  "split": "Grouped by template or text",
+  "split_sizes": {
+    "train": 9028,
+    "validation": 3028,
+    "test": 2944
+  },
+  "max_rows": 15000,
+  "test_metrics": {
+    "Accuracy": 0.39639945652173914,
+    "Precision": 0.4001578396824864,
+    "Recall": 0.39639945652173914,
+    "F1_Score": 0.39450055585022126
+  },
+  "classes": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+  ],
+  "confusion_matrix": [
+    [
+      223,
+      297,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      214,
+      438,
+      121,
+      139,
+      0,
+      0
+    ],
+    [
+      0,
+      137,
+      111,
+      154,
+      0,
+      0
+    ],
+    [
+      0,
+      145,
+      104,
+      263,
+      55,
+      62
+    ],
+    [
+      0,
+      0,
+      0,
+      123,
+      75,
+      61
+    ],
+    [
+      0,
+      1,
+      0,
+      116,
+      48,
+      57
+    ]
+  ],
+  "warnings": []
+}

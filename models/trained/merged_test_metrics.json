@@ -1,0 +1,40 @@
+{
+  "model": "Voting Ensemble",
+  "split": "Grouped by template or text",
+  "sample_limit": 4000,
+  "sample_sources": {
+    "edubloom": 3654,
+    "hsb_mcq": 261,
+    "hsb_oeq": 85
+  },
+  "sklearn_version": "1.8.0",
+  "split_sizes": {
+    "train": 2372,
+    "validation": 825,
+    "test": 803
+  },
+  "test_by_source": {
+    "edubloom": {
+      "rows": 733,
+      "accuracy": 1.0,
+      "weighted_f1": 1.0
+    },
+    "hsb_mcq": {
+      "rows": 49,
+      "accuracy": 0.6530612244897959,
+      "weighted_f1": 0.6145932345540955
+    },
+    "hsb_oeq": {
+      "rows": 21,
+      "accuracy": 0.5238095238095238,
+      "weighted_f1": 0.43836734693877555
+    }
+  },
+  "test_metrics": {
+    "Accuracy": 0.9663760896637609,
+    "Precision": 0.9673729501222107,
+    "Recall": 0.9663760896637609,
+    "F1_Score": 0.9664402085838907
+  },
+  "warnings": []
+}

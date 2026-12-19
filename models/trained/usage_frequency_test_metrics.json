@@ -1,0 +1,47 @@
+{
+  "experiment": "usage_frequency",
+  "target": "usage_frequency",
+  "features": [
+    "question",
+    "subject",
+    "topic"
+  ],
+  "note": "Usage level. usage_count is excluded (the label is built from it). Generated field.",
+  "model": "Random Forest",
+  "split": "Grouped by template or text",
+  "split_sizes": {
+    "train": 8992,
+    "validation": 2983,
+    "test": 3025
+  },
+  "max_rows": 15000,
+  "test_metrics": {
+    "Accuracy": 0.5639669421487603,
+    "Precision": 0.5557141591303216,
+    "Recall": 0.5639669421487603,
+    "F1_Score": 0.5576156360846823
+  },
+  "classes": [
+    "High",
+    "Low",
+    "Medium"
+  ],
+  "confusion_matrix": [
+    [
+      926,
+      0,
+      348
+    ],
+    [
+      19,
+      216,
+      238
+    ],
+    [
+      516,
+      198,
+      564
+    ]
+  ],
+  "warnings": []
+}

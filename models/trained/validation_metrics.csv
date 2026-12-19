@@ -1,0 +1,8 @@
+Model,Family,Accuracy,Precision,Recall,F1_Score,ROC_AUC,Train_Time_s
+Linear SVM,Individual,1.0,1.0,1.0,1.0,,0.5
+Voting Ensemble,Ensemble (Voting),1.0,1.0,1.0,1.0,1.0,1.44
+Decision Tree,Individual,0.9975,0.9975,0.9975,0.9975,1.0,0.17
+Random Forest,Ensemble (Bagging),0.9975,0.9975,0.9975,0.9975,1.0,0.61
+Logistic Regression,Individual,0.9951,0.9951,0.9951,0.9951,1.0,0.99
+Gradient Boosting,Ensemble (Boosting),0.716,0.7156,0.716,0.7152,0.8622,3.87
+KNN,Individual,0.5605,0.5602,0.5605,0.5573,0.7173,0.15

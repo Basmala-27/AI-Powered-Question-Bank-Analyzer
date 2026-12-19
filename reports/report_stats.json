@@ -1,0 +1,215 @@
+{
+  "rows_raw": 76312,
+  "rows_clean": 72975,
+  "distinct_values_raw_vs_clean": {
+    "subject": [
+      50,
+      11
+    ],
+    "bloom_level": [
+      10,
+      6
+    ],
+    "question_type": [
+      41,
+      9
+    ],
+    "difficulty": [
+      19,
+      3
+    ]
+  },
+  "bloom_difficulty": {
+    "Easy": {
+      "L1": 11482,
+      "L2": 11698,
+      "L3": 0,
+      "L4": 0,
+      "L5": 0,
+      "L6": 12
+    },
+    "Medium": {
+      "L1": 0,
+      "L2": 9181,
+      "L3": 9269,
+      "L4": 9217,
+      "L5": 0,
+      "L6": 17
+    },
+    "Hard": {
+      "L1": 0,
+      "L2": 0,
+      "L3": 0,
+      "L4": 5950,
+      "L5": 5952,
+      "L6": 6106
+    }
+  },
+  "word_count": {
+    "count": 72975.0,
+    "mean": 14.5,
+    "std": 2.7,
+    "min": 3.0,
+    "25%": 13.0,
+    "50%": 15.0,
+    "75%": 17.0,
+    "max": 21.0
+  },
+  "usage_count": {
+    "count": 72975.0,
+    "mean": 8.73,
+    "std": 2.94,
+    "min": 2.0,
+    "25%": 7.0,
+    "50%": 9.0,
+    "75%": 11.0,
+    "max": 14.0
+  },
+  "experiments": {
+    "difficulty": {
+      "model": "Logistic Regression",
+      "split": {
+        "train": 9034,
+        "validation": 2906,
+        "test": 3060
+      },
+      "Accuracy": 1.0,
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1_Score": 1.0,
+      "classes": [
+        "Easy",
+        "Hard",
+        "Medium"
+      ]
+    },
+    "bloom_level": {
+      "model": "Logistic Regression",
+      "split": {
+        "train": 9028,
+        "validation": 3028,
+        "test": 2944
+      },
+      "Accuracy": 0.39639945652173914,
+      "Precision": 0.4001578396824864,
+      "Recall": 0.39639945652173914,
+      "F1_Score": 0.39450055585022126,
+      "classes": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6"
+      ]
+    },
+    "question_type": {
+      "model": "Logistic Regression",
+      "split": {
+        "train": 8984,
+        "validation": 3049,
+        "test": 2967
+      },
+      "Accuracy": 0.2800808897876643,
+      "Precision": 0.28015968490503895,
+      "Recall": 0.2800808897876643,
+      "F1_Score": 0.27866006129330095,
+      "classes": [
+        "Analytical",
+        "Application",
+        "Case Study",
+        "Comparison",
+        "Conceptual",
+        "Definition",
+        "Design",
+        "Evaluation",
+        "Recall"
+      ]
+    },
+    "subject": {
+      "model": "Logistic Regression",
+      "split": {
+        "train": 9014,
+        "validation": 3017,
+        "test": 2969
+      },
+      "Accuracy": 1.0,
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1_Score": 1.0,
+      "classes": [
+        "Accounting",
+        "Artificial Intelligence",
+        "Biology",
+        "Chemistry",
+        "Computer Science",
+        "Economics",
+        "Geography",
+        "History",
+        "Mathematics",
+        "Physics",
+        "Psychology"
+      ]
+    },
+    "usage_frequency": {
+      "model": "Random Forest",
+      "split": {
+        "train": 8992,
+        "validation": 2983,
+        "test": 3025
+      },
+      "Accuracy": 0.5639669421487603,
+      "Precision": 0.5557141591303216,
+      "Recall": 0.5639669421487603,
+      "F1_Score": 0.5576156360846823,
+      "classes": [
+        "High",
+        "Low",
+        "Medium"
+      ]
+    },
+    "difficulty_with_labels": {
+      "model": "Linear SVM",
+      "split": {
+        "train": 9034,
+        "validation": 2906,
+        "test": 3060
+      },
+      "Accuracy": 1.0,
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1_Score": 1.0,
+      "classes": [
+        "Easy",
+        "Hard",
+        "Medium"
+      ]
+    }
+  },
+  "openings_over_300": 33,
+  "openings_pure_share": 0.9393939393939394,
+  "difficulty_rule": {
+    "easy_bloom": [
+      "L1",
+      "L2"
+    ],
+    "note": "see crosstab"
+  },
+  "usage_by_freq": {
+    "min": {
+      "High": 9,
+      "Low": 2,
+      "Medium": 6
+    },
+    "max": {
+      "High": 14,
+      "Low": 9,
+      "Medium": 9
+    },
+    "median": {
+      "High": 11.0,
+      "Low": 4.0,
+      "Medium": 8.0
+    }
+  }
+}

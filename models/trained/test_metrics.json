@@ -1,0 +1,18 @@
+{
+  "model": "Linear SVM",
+  "split": "Grouped by template or text",
+  "sample_limit": 2000,
+  "sklearn_version": "1.8.0",
+  "split_sizes": {
+    "train": 1198,
+    "validation": 405,
+    "test": 397
+  },
+  "test_metrics": {
+    "Accuracy": 1.0,
+    "Precision": 1.0,
+    "Recall": 1.0,
+    "F1_Score": 1.0
+  },
+  "warnings": []
+}

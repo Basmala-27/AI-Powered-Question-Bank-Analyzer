@@ -1,0 +1,49 @@
+{
+  "experiment": "difficulty_with_labels",
+  "target": "difficulty",
+  "features": [
+    "question",
+    "subject",
+    "topic",
+    "bloom_level",
+    "question_type"
+  ],
+  "note": "LEAKAGE DEMO: bloom_level and question_type are added; difficulty is a rule over them.",
+  "model": "Linear SVM",
+  "split": "Grouped by template or text",
+  "split_sizes": {
+    "train": 9034,
+    "validation": 2906,
+    "test": 3060
+  },
+  "max_rows": 15000,
+  "test_metrics": {
+    "Accuracy": 1.0,
+    "Precision": 1.0,
+    "Recall": 1.0,
+    "F1_Score": 1.0
+  },
+  "classes": [
+    "Easy",
+    "Hard",
+    "Medium"
+  ],
+  "confusion_matrix": [
+    [
+      983,
+      0,
+      0
+    ],
+    [
+      0,
+      846,
+      0
+    ],
+    [
+      0,
+      0,
+      1231
+    ]
+  ],
+  "warnings": []
+}

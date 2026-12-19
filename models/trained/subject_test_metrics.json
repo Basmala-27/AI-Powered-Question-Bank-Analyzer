@@ -1,0 +1,181 @@
+{
+  "experiment": "subject",
+  "target": "subject",
+  "features": [
+    "question"
+  ],
+  "note": "Subject from the question text only (topic is excluded because it determines the subject).",
+  "model": "Logistic Regression",
+  "split": "Grouped by template or text",
+  "split_sizes": {
+    "train": 9014,
+    "validation": 3017,
+    "test": 2969
+  },
+  "max_rows": 15000,
+  "test_metrics": {
+    "Accuracy": 1.0,
+    "Precision": 1.0,
+    "Recall": 1.0,
+    "F1_Score": 1.0
+  },
+  "classes": [
+    "Accounting",
+    "Artificial Intelligence",
+    "Biology",
+    "Chemistry",
+    "Computer Science",
+    "Economics",
+    "Geography",
+    "History",
+    "Mathematics",
+    "Physics",
+    "Psychology"
+  ],
+  "confusion_matrix": [
+    [
+      285,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      246,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      255,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      276,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      266,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      283,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      274,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      249,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      283,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      288,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      264
+    ]
+  ],
+  "warnings": []
+}

@@ -1,0 +1,22 @@
+{
+  "rows_raw": 76312,
+  "generic_cleaning": {
+    "renamed": {},
+    "duplicates_removed": 2593
+  },
+  "rows_after_generic": 72975,
+  "invalid_bloom_set_missing": 158,
+  "subject_filled_from_topic": 3143,
+  "usage_count_999_sentinels": 299,
+  "usage_count_missing": 3896,
+  "templates": 13080,
+  "remaining_missing": {
+    "subject": 99,
+    "topic": 2199,
+    "bloom_level": 1611,
+    "question_type": 2901,
+    "difficulty": 2532,
+    "usage_frequency": 2190
+  },
+  "rows_final": 72975
+}
