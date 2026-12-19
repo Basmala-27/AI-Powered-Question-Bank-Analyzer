@@ -349,3 +349,90 @@ def remove_selected_values(
 
     out.loc[mask, col] = pd.NA
     return out, f"Converted {matched:,} values in '{col}' matching {targets} to missing (NaN)."
+
+
+# ---------------------------------------------------------------------------
+# Per-column missing value handling (used by pages/3_Data_Cleaning.py)
+# ---------------------------------------------------------------------------
+NUMERIC_METHODS = ["median", "mean", "mode", "constant", "drop rows", "leave as is"]
+CATEGORICAL_METHODS = ["mode", "constant", "drop rows", "leave as is"]
+
+
+def column_kind(series: pd.Series) -> str:
+    return "Numeric" if pd.api.types.is_numeric_dtype(series) else "Categorical"
+
+
+def missing_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Columns that contain missing values, with type, count and percentage."""
+    miss = df.isna().sum()
+    miss = miss[miss > 0]
+    out = pd.DataFrame({"Column": miss.index.astype(str), "Type": [column_kind(df[c]) for c in miss.index],
+                        "Missing": miss.to_numpy(dtype=int)})
+    out["Missing %"] = (out["Missing"] / max(len(df), 1) * 100).round(2)
+    return out.sort_values("Missing", ascending=False).reset_index(drop=True)
+
+
+def compute_fill_value(series: pd.Series, method: str, constant=None):
+    """The value that would replace missing cells, or None when it cannot be computed."""
+    s = series.dropna()
+    if method == "constant":
+        if column_kind(series) == "Numeric":
+            return float(constant) if constant is not None else 0.0
+        return str(constant).strip() or "Unknown"
+    if s.empty:
+        return None
+    if method == "mode":
+        m = s.mode()
+        if m.empty:
+            return None
+        return float(m.iloc[0]) if column_kind(series) == "Numeric" else str(m.iloc[0])
+    if column_kind(series) == "Numeric":
+        if method == "median":
+            return float(s.median())
+        if method == "mean":
+            return float(s.mean())
+    return None
+
+
+def describe_plan(series: pd.Series, method: str, constant=None) -> str:
+    """Short sentence shown to the user before anything is applied."""
+    n = int(series.isna().sum())
+    if method == "leave as is":
+        return f"{n:,} missing cells stay empty"
+    if method == "drop rows":
+        return f"{n:,} rows will be removed"
+    val = compute_fill_value(series, method, constant)
+    if val is None:
+        return "cannot compute (no values to learn from)"
+    shown = f"{val:.3f}".rstrip("0").rstrip(".") if isinstance(val, float) else f"'{val}'"
+    return f"{n:,} cells will be filled with {shown}"
+
+
+def apply_missing_plan(df: pd.DataFrame, plan: Dict[str, Tuple[str, object]]) -> Tuple[pd.DataFrame, List[str]]:
+    """plan = {column: (method, constant)}. Returns the new dataframe and log lines."""
+    out = df.copy()
+    logs: List[str] = []
+    drop_cols = [c for c, (m, _) in plan.items() if m == "drop rows"]
+    if drop_cols:
+        before = len(out)
+        out = out.dropna(subset=drop_cols).reset_index(drop=True)
+        logs.append(f"Dropped {before - len(out):,} rows with missing values in {drop_cols}.")
+    for col, (method, constant) in plan.items():
+        if method in ("drop rows", "leave as is"):
+            continue
+        n = int(out[col].isna().sum())
+        if n == 0:
+            continue
+        val = compute_fill_value(out[col], method, constant)
+        if val is None:
+            logs.append(f"Skipped '{col}': nothing to compute '{method}' from.")
+            continue
+        if column_kind(out[col]) == "Numeric":
+            try:
+                out[col] = out[col].fillna(val)
+            except (TypeError, ValueError):
+                out[col] = out[col].astype("Float64").fillna(val)
+        else:
+            out[col] = out[col].astype("string").fillna(val)
+        logs.append(f"Filled {n:,} missing values in '{col}' using {method} ({val}).")
+    return out, logs

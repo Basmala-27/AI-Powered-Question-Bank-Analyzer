@@ -1,17 +1,22 @@
 from __future__ import annotations
 
 import pandas as pd
+import plotly.express as px
 import streamlit as st
 
 from src.app_state import ensure_state_and_sidebar, log_cleaning_action
 from src.data_cleaning import (
     apply_category_mapping,
     convert_column_to_numeric,
+    CATEGORICAL_METHODS,
+    NUMERIC_METHODS,
+    apply_missing_plan,
+    describe_plan,
     drop_duplicate_rows,
     enrich_missing_question_labels,
     handle_outliers,
-    impute_missing_values,
     inspect_missing_and_anomalies,
+    missing_table,
     normalize_placeholders_and_text,
     remove_selected_values,
     suggest_category_merges,
@@ -60,24 +65,63 @@ with c1:
             st.rerun()
 
 with c2:
-    st.subheader("2. Missing Value Imputation")
-    num_strat = st.selectbox("Numeric Strategy", ["median", "mean", "mode", "drop"])
-    cat_strat = st.selectbox("Categorical Strategy", ["mode", "constant", "drop"])
-    const_val = st.text_input("Constant Fill Value", value="Unknown")
-    target_cols = st.multiselect("Columns to Impute (blank = all)", list(df.columns))
+    st.subheader("Missing Values Overview")
+    miss = missing_table(df)
+    if miss.empty:
+        st.success("The active dataset has no missing values.")
+    else:
+        fig = px.bar(miss, x="Missing %", y="Column", color="Type", orientation="h", text="Missing",
+                     title="Share of missing cells per column")
+        fig.update_yaxes(categoryorder="total ascending")
+        st.plotly_chart(fig, width="stretch")
 
-    if st.button("Apply Imputation", type="primary", width="stretch"):
-        cleaned, logs = impute_missing_values(
-            df,
-            numeric_strategy=num_strat,
-            categorical_strategy=cat_strat,
-            constant_value=const_val,
-            columns=target_cols if target_cols else None,
-        )
+st.divider()
+st.subheader("2. Missing Value Handling")
+_msg = st.session_state.pop("clean_missing_msg", None)
+if _msg:
+    st.success(_msg)
+if miss.empty:
+    st.info("Nothing to handle: no column has missing values.")
+else:
+    st.markdown(
+        '<div class="section-note">Choose how to handle each column. The text on the right shows exactly what '
+        "will happen. Nothing changes until you press Apply.</div>",
+        unsafe_allow_html=True,
+    )
+    plan: dict = {}
+    for kind, methods, default in (("Numeric", NUMERIC_METHODS, "median"),
+                                   ("Categorical", CATEGORICAL_METHODS, "mode")):
+        group = miss[miss["Type"] == kind]
+        if group.empty:
+            continue
+        st.markdown(f"#### {kind} columns")
+        head = st.columns([2, 2, 2, 4])
+        for h, label in zip(head, ["Column", "Method", "Constant value", "What will happen"]):
+            h.caption(label)
+        for _, r in group.iterrows():
+            col = r["Column"]
+            row = st.columns([2, 2, 2, 4])
+            row[0].markdown(f"**{col}**  \n{int(r['Missing']):,} missing ({r['Missing %']}%)")
+            col_default = "drop rows" if (kind == "Categorical" and col in roles["text"]) else default
+            method = row[1].selectbox("Method", methods, index=methods.index(col_default),
+                                      key=f"miss_m_{kind}_{col}", label_visibility="collapsed")
+            constant = None
+            if method == "constant":
+                if kind == "Numeric":
+                    constant = row[2].number_input("Value", value=0.0, key=f"miss_c_{kind}_{col}",
+                                                   label_visibility="collapsed")
+                else:
+                    constant = row[2].text_input("Value", value="Unknown", key=f"miss_c_{kind}_{col}",
+                                                 label_visibility="collapsed")
+            row[3].write(describe_plan(df[col], method, constant))
+            plan[col] = (method, constant)
+
+    if st.button("Apply missing value handling", type="primary"):
+        cleaned, logs = apply_missing_plan(df, plan)
         st.session_state["df"] = cleaned
         for m in logs:
             log_cleaning_action(m)
-        st.success("Imputation applied.")
+        st.session_state["clean_missing_msg"] = " ".join(logs) if logs else "Nothing to change."
         st.rerun()
 
 if roles["numeric"]:
