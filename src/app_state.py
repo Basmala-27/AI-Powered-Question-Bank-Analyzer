@@ -15,32 +15,32 @@ DEFAULT_COMBINED = BASE_DIR / "data" / "combined_dataset.csv"
 def apply_page_style() -> None:
     st.markdown(
         """
-        <style>
-          .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
-          div[data-testid="stMetric"] {
-            background-color: var(--secondary-background-color, rgba(148, 163, 184, 0.12));
-            border: 1px solid rgba(148, 163, 184, 0.28);
-            border-left: 4px solid #3b82f6;
-            padding: 14px 16px;
-            border-radius: 10px;
-          }
-          div[data-testid="stMetricLabel"] {
-            color: var(--text-color, inherit);
-            opacity: 0.82;
-            font-weight: 600;
-          }
-          div[data-testid="stMetricValue"] {
-            color: var(--text-color, inherit);
-            font-weight: 700;
-          }
-          .section-note {
-            color: var(--text-color, inherit);
-            opacity: 0.78;
-            font-size: 0.94rem;
-            margin-bottom: 0.85rem;
-          }
-        </style>
-        """,
+<style>
+  .block-container { padding-top: 1.6rem; padding-bottom: 2.5rem; max-width: 1400px; }
+  h1, h2, h3 { letter-spacing: -0.01em; }
+  div[data-testid="stMetric"] {
+    background: var(--secondary-background-color, rgba(148,163,184,.12));
+    border: 1px solid rgba(148,163,184,.28);
+    border-left: 4px solid #2563eb;
+    padding: 14px 16px; border-radius: 10px;
+  }
+  div[data-testid="stMetricLabel"] { opacity: .82; font-weight: 600; }
+  div[data-testid="stMetricValue"] { font-weight: 700; }
+  .section-note { opacity: .78; font-size: .94rem; margin-bottom: .85rem; }
+  .hero {
+    background: linear-gradient(135deg, #1d4ed8 0%, #7c3aed 100%);
+    color: #fff; padding: 22px 26px; border-radius: 14px; margin-bottom: 1.1rem;
+  }
+  .hero h1 { color: #fff; margin: 0 0 .25rem 0; font-size: 1.9rem; }
+  .hero p { margin: 0; opacity: .92; font-size: 1rem; }
+  .pill {
+    display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem;
+    font-weight: 600; background: rgba(37,99,235,.12); color: #2563eb; margin-right: 6px;
+  }
+  .page-sub { opacity: .78; margin-top: -0.4rem; margin-bottom: 1rem; }
+  button[kind="primary"] { font-weight: 600; }
+</style>
+""",
         unsafe_allow_html=True,
     )
 
@@ -68,8 +68,8 @@ def ensure_state_and_sidebar() -> tuple[pd.DataFrame | None, dict]:
     if "df" not in st.session_state:
         load_default_dataset()
 
-    st.sidebar.title("Data & Question Studio")
-    st.sidebar.caption("Dynamic EDA, Cleaning, NLP & Ensemble ML")
+    st.sidebar.markdown("### :material/quiz: Question Bank Studio")
+    st.sidebar.caption("Classify · Cluster · De-duplicate · Build balanced exams")
 
     uploaded = st.sidebar.file_uploader(
         "Upload CSV, TSV or Excel", type=["csv", "tsv", "txt", "xlsx", "xls"],
