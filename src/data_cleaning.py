@@ -349,3 +349,86 @@ def remove_selected_values(
 
     out.loc[mask, col] = pd.NA
     return out, f"Converted {matched:,} values in '{col}' matching {targets} to missing (NaN)."
+
+
+NUMERIC_METHODS = ("median", "mean", "constant", "drop rows", "leave as is")
+CATEGORICAL_METHODS = ("mode", "constant", "drop rows", "leave as is")
+
+
+def missing_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Return a summary table of columns that contain missing values."""
+    n = max(len(df), 1)
+    rows = []
+    for col in df.columns:
+        miss = int(df[col].isna().sum())
+        if miss > 0:
+            rows.append(
+                {
+                    "Column": col,
+                    "Type": "Numeric" if pd.api.types.is_numeric_dtype(df[col]) else "Categorical",
+                    "Missing": miss,
+                    "Missing %": round(miss / n * 100, 2),
+                }
+            )
+    if not rows:
+        return pd.DataFrame(columns=["Column", "Type", "Missing", "Missing %"])
+    return pd.DataFrame(rows).sort_values("Missing", ascending=False).reset_index(drop=True)
+
+
+def describe_plan(series: pd.Series, method: str, constant=None) -> str:
+    """Return a human-readable preview of what a missing-value method will do."""
+    n_miss = int(series.isna().sum())
+    if method == "leave as is":
+        return f"Keep {n_miss:,} missing values unchanged."
+    if method == "drop rows":
+        return f"Drop {n_miss:,} rows where '{series.name}' is missing."
+    if method == "constant":
+        val = "Unknown" if constant is None else constant
+        return f"Fill {n_miss:,} missing values with {val!r}."
+    if method == "median":
+        med = series.median()
+        return f"Fill {n_miss:,} missing values with median ({med:.4g})." if pd.notna(med) else f"Fill {n_miss:,} missing values with 0."
+    if method == "mean":
+        avg = series.mean()
+        return f"Fill {n_miss:,} missing values with mean ({avg:.4g})." if pd.notna(avg) else f"Fill {n_miss:,} missing values with 0."
+    if method == "mode":
+        modes = series.dropna().mode()
+        fill = modes.iloc[0] if not modes.empty else "Unknown"
+        return f"Fill {n_miss:,} missing values with mode ({fill!r})."
+    return f"Apply '{method}' to {n_miss:,} missing values."
+
+
+def apply_missing_plan(df: pd.DataFrame, plan: Dict[str, Tuple[str, object]]) -> Tuple[pd.DataFrame, List[str]]:
+    """Apply per-column missing-value handling methods and return (cleaned_df, logs)."""
+    out = df.copy()
+    logs: List[str] = []
+    for col, (method, constant) in plan.items():
+        if col not in out.columns:
+            continue
+        n_miss = int(out[col].isna().sum())
+        if n_miss == 0 or method == "leave as is":
+            continue
+        if method == "drop rows":
+            before = len(out)
+            out = out.dropna(subset=[col]).reset_index(drop=True)
+            logs.append(f"Dropped {before - len(out):,} rows with missing '{col}'.")
+        elif method == "constant":
+            fill_val = ("Unknown" if not pd.api.types.is_numeric_dtype(out[col]) else 0) if constant is None else constant
+            out[col] = out[col].fillna(fill_val)
+            logs.append(f"Filled {n_miss:,} missing '{col}' values with {fill_val!r}.")
+        elif method == "median":
+            med = out[col].median()
+            fill_val = med if pd.notna(med) else 0
+            out[col] = out[col].fillna(fill_val)
+            logs.append(f"Filled {n_miss:,} missing '{col}' values with median ({fill_val}).")
+        elif method == "mean":
+            avg = out[col].mean()
+            fill_val = avg if pd.notna(avg) else 0
+            out[col] = out[col].fillna(fill_val)
+            logs.append(f"Filled {n_miss:,} missing '{col}' values with mean ({fill_val:.4g}).")
+        elif method == "mode":
+            modes = out[col].dropna().mode()
+            fill_val = modes.iloc[0] if not modes.empty else "Unknown"
+            out[col] = out[col].fillna(fill_val)
+            logs.append(f"Filled {n_miss:,} missing '{col}' values with mode ({fill_val!r}).")
+    return out, logs

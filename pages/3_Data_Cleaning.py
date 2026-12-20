@@ -64,6 +64,15 @@ with c1:
             st.success(msg)
             st.rerun()
 
+METHOD_LABELS = {
+    "median": "Median",
+    "mean": "Mean (average)",
+    "mode": "Most frequent value (mode)",
+    "constant": "A value I type",
+    "drop rows": "Remove the rows that have a missing value",
+    "leave as is": "Leave as is",
+}
+
 with c2:
     st.subheader("Missing Values Overview")
     miss = missing_table(df)
@@ -75,54 +84,48 @@ with c2:
         fig.update_yaxes(categoryorder="total ascending")
         st.plotly_chart(fig, width="stretch")
 
-st.divider()
-st.subheader("2. Missing Value Handling")
-_msg = st.session_state.pop("clean_missing_msg", None)
-if _msg:
-    st.success(_msg)
-if miss.empty:
-    st.info("Nothing to handle: no column has missing values.")
-else:
-    st.markdown(
-        '<div class="section-note">Choose how to handle each column. The text on the right shows exactly what '
-        "will happen. Nothing changes until you press Apply.</div>",
-        unsafe_allow_html=True,
-    )
-    plan: dict = {}
-    for kind, methods, default in (("Numeric", NUMERIC_METHODS, "median"),
-                                   ("Categorical", CATEGORICAL_METHODS, "mode")):
-        group = miss[miss["Type"] == kind]
-        if group.empty:
-            continue
-        st.markdown(f"#### {kind} columns")
-        head = st.columns([2, 2, 2, 4])
-        for h, label in zip(head, ["Column", "Method", "Constant value", "What will happen"]):
-            h.caption(label)
-        for _, r in group.iterrows():
-            col = r["Column"]
-            row = st.columns([2, 2, 2, 4])
-            row[0].markdown(f"**{col}**  \n{int(r['Missing']):,} missing ({r['Missing %']}%)")
-            col_default = "drop rows" if (kind == "Categorical" and col in roles["text"]) else default
-            method = row[1].selectbox("Method", methods, index=methods.index(col_default),
-                                      key=f"miss_m_{kind}_{col}", label_visibility="collapsed")
-            constant = None
-            if method == "constant":
-                if kind == "Numeric":
-                    constant = row[2].number_input("Value", value=0.0, key=f"miss_c_{kind}_{col}",
-                                                   label_visibility="collapsed")
-                else:
-                    constant = row[2].text_input("Value", value="Unknown", key=f"miss_c_{kind}_{col}",
-                                                 label_visibility="collapsed")
-            row[3].write(describe_plan(df[col], method, constant))
-            plan[col] = (method, constant)
+    st.subheader("2. Missing Value Handling")
+    _msg = st.session_state.pop("clean_missing_msg", None)
+    if _msg:
+        st.success(_msg)
+    if miss.empty:
+        st.info("Nothing to handle: no column has missing values.")
+    else:
+        ver = st.session_state.get("miss_ver", 0)
+        info = {r["Column"]: r for _, r in miss.iterrows()}
+        col = st.selectbox(
+            "1. Choose a column",
+            list(info),
+            format_func=lambda c: f"{c}  ({info[c]['Type']}, {int(info[c]['Missing']):,} missing)",
+            key=f"miss_col_{ver}",
+        )
+        kind = info[col]["Type"]
+        st.caption(f"Type: **{kind}** | Missing: **{int(info[col]['Missing']):,}** "
+                   f"rows ({info[col]['Missing %']}%) | Unique values: {int(df[col].nunique()):,}")
 
-    if st.button("Apply missing value handling", type="primary"):
-        cleaned, logs = apply_missing_plan(df, plan)
-        st.session_state["df"] = cleaned
-        for m in logs:
-            log_cleaning_action(m)
-        st.session_state["clean_missing_msg"] = " ".join(logs) if logs else "Nothing to change."
-        st.rerun()
+        methods = NUMERIC_METHODS if kind == "Numeric" else CATEGORICAL_METHODS
+        default = "median" if kind == "Numeric" else ("drop rows" if col in roles["text"] else "mode")
+        method = st.selectbox(
+            "2. Replace missing values with" if kind == "Numeric" else "2. Fix missing values by",
+            methods, index=methods.index(default), format_func=lambda m: METHOD_LABELS[m],
+            key=f"miss_m_{ver}_{col}",
+        )
+        constant = None
+        if method == "constant":
+            if kind == "Numeric":
+                constant = st.number_input("Number to use", value=0.0, key=f"miss_c_{ver}_{col}")
+            else:
+                constant = st.text_input("Text to use", value="Unknown", key=f"miss_c_{ver}_{col}")
+
+        st.info(describe_plan(df[col], method, constant))
+        if st.button("Apply to this column", type="primary", width="stretch"):
+            cleaned, logs = apply_missing_plan(df, {col: (method, constant)})
+            st.session_state["df"] = cleaned
+            st.session_state["miss_ver"] = ver + 1
+            for m in logs:
+                log_cleaning_action(m)
+            st.session_state["clean_missing_msg"] = " ".join(logs) if logs else "Nothing to change."
+            st.rerun()
 
 if roles["numeric"]:
     st.subheader("3. Outlier Detection & Handling")
