@@ -1,0 +1,22 @@
+{
+  "dataset": "questions_.csv",
+  "target": "difficulty",
+  "features": [
+    "question",
+    "subject",
+    "topic"
+  ],
+  "model": "Naive Bayes",
+  "rows_used": 69098,
+  "seed": 42,
+  "split_sizes": {
+    "train": 41451,
+    "validation": 13871,
+    "test": 13776
+  },
+  "test_metrics": {
+    "accuracy": 0.9999274099883856,
+    "weighted_f1": 0.999927409435302,
+    "macro_f1": 0.9999339987353363
+  }
+}
